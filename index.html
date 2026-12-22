@@ -5,11 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ritul Arya | Follow the packet</title>
 <meta name="description" content="Ritul Arya, software engineer building RoCE conformance tests at Keysight Technologies.">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="bar"></div><div id="courier" data-s="packet" data-z="4"></div>
+<div id="bar"></div>
+<nav id="rail" aria-label="Section navigation">
+<div id="courier" data-s="packet" data-z="3"></div>
+<a href="#top">Top</a>
+<a href="#unwrap">Layers</a>
+<a href="#experience">Experience</a>
+<a href="#projects">Projects</a>
+<a href="#skills">Skills</a>
+<a href="#draw">Draw</a>
+<a href="#end">Contact</a>
+</nav>
 
 <section class="hero" id="top">
 <div class="bob" data-s="computer" data-z="11"></div>
@@ -19,6 +29,7 @@
 </section>
 
 <section class="unwrap" id="unwrap"><div class="stick">
+<span class="eyebrow">[ layers ]</span>
 <h2>Unwrap me like a packet</h2>
 <div class="layer" style="--c:var(--sky)"><b>Ethernet</b> Ritul Arya, based in India</div>
 <div class="layer" style="--c:var(--mint)"><b>IP</b> R&amp;D Engineer at Keysight Technologies</div>
@@ -27,20 +38,45 @@
 <div class="layer" style="--c:var(--lav)"><b>Payload</b> Reading, sketching and digital art</div>
 </div></section>
 
-<section style="background:var(--mint)">
+<section style="background:var(--mint)" id="experience">
+<span class="eyebrow">[ career ]</span>
 <h2>Hops so far</h2>
-<article class="card rv"><h3>R&amp;D Engineer 1, Software</h3><p>Keysight Technologies, August 2025 to now</p>
+<div class="timeline">
+<article class="tl-item current rv">
+<div class="tl-dot"></div>
+<div class="tl-content">
+<span class="tl-date">Aug 2025 &ndash; now <span class="tl-badge">current</span></span>
+<h3>R&amp;D Engineer 1, Software</h3>
+<p class="tl-org">Keysight Technologies</p>
 <ul><li>Turn protocol specs into automated RoCE conformance tests in C on the ANVL framework, for a major hyperscale customer.</li>
 <li>Moved multipath tests from simulation to a real device, and fixed defects in the shared protocol library.</li>
 <li>Added multi-interface support and configuration validation, fixed flaky tests and clarified failure logs.</li>
-<li>Part of the team recognized with the NAS Excellence Award.</li></ul></article>
-<article class="card rv"><h3>Intern Tech I, R&amp;D</h3><p>Keysight Technologies, July 2024 to July 2025</p>
+<li>Part of the team recognized with the NAS Excellence Award.</li></ul>
+</div>
+</article>
+<article class="tl-item rv">
+<div class="tl-dot"></div>
+<div class="tl-content">
+<span class="tl-date">Jul 2024 &ndash; Jul 2025</span>
+<h3>Intern Tech I, R&amp;D</h3>
+<p class="tl-org">Keysight Technologies</p>
 <ul><li>Built user-space Soft-RoCE pieces: virtual device discovery and user-space memory operations.</li>
-<li>Demoed virtual RDMA registration to technical leadership.</li></ul></article>
-<article class="card rv"><h3>B.Tech, 2025</h3><p>Sikkim Manipal Institute of Technology</p></article>
+<li>Demoed virtual RDMA registration to technical leadership.</li></ul>
+</div>
+</article>
+<article class="tl-item rv">
+<div class="tl-dot"></div>
+<div class="tl-content">
+<span class="tl-date">2025</span>
+<h3>B.Tech</h3>
+<p class="tl-org">Sikkim Manipal Institute of Technology</p>
+</div>
+</article>
+</div>
 </section>
 
-<section style="background:var(--peach)">
+<section style="background:var(--peach)" id="projects">
+<span class="eyebrow">[ builds ]</span>
 <h2>Published and built</h2>
 <article class="card rv"><div data-s="paper" data-z="9"></div><h3>Defensive publication: user-space RoCEv2</h3>
 <p>Co-authored with three others. A DPDK-based transport that bypasses the Linux InfiniBand core, keeps verbs applications working unchanged and emulates many virtual adapters on one Ethernet interface.</p>
@@ -50,12 +86,18 @@
 <article class="card rv"><div data-s="leaf" data-z="8"></div><h3>Carbon emission calculator</h3><p>Written in C. Ranks applications by carbon impact. Top 25 candidate, Dell Hack2Hire 2023.</p></article>
 </div></section>
 
-<section style="background:var(--sky)">
+<section style="background:var(--sky)" id="skills">
+<span class="eyebrow">[ stack ]</span>
 <h2>Toolbox</h2>
-<div class="chips rv"><span>C</span><span>C++</span><span>Python</span><span>JavaScript</span><span>HTML</span><span>MySQL</span><span>RoCE</span><span>RDMA</span><span>Wireshark</span><span>TCP sockets</span><span>Linux</span><span>Docker</span><span>Makefile</span><span>GitHub</span></div>
+<div class="skillgrid">
+<div class="skillrow"><span class="skill-label">Core</span><div class="chips rv"><span>C</span><span>C++</span><span>Python</span><span>JavaScript</span><span>HTML</span></div></div>
+<div class="skillrow"><span class="skill-label">Networking</span><div class="chips rv"><span>RoCE</span><span>RDMA</span><span>TCP sockets</span><span>Wireshark</span></div></div>
+<div class="skillrow"><span class="skill-label">Tools</span><div class="chips rv"><span>Linux</span><span>Docker</span><span>Makefile</span><span>GitHub</span><span>MySQL</span></div></div>
+</div>
 </section>
 
-<section style="background:var(--pink)">
+<section style="background:var(--pink)" id="draw">
+<span class="eyebrow">[ scratchpad ]</span>
 <h2>Doodle before you go</h2>
 <p>I like to draw. Your turn: pick a color and drag across the grid.</p>
 <div id="pad"></div>
@@ -65,6 +107,7 @@
 
 <section style="background:var(--lav);text-align:center" id="end">
 <div class="bob" data-s="packet" data-z="10"></div>
+<span class="eyebrow">[ connect ]</span>
 <h2>Packet delivered</h2>
 <p style="margin-bottom:24px">Say hello and I’ll send an ACK.</p>
 <p class="chips" style="justify-content:center"><a class="btn" href="mailto:ritul.arya128@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/ritularya/">LinkedIn</a><a class="btn" href="https://github.com/ritularya">GitHub</a></p>
