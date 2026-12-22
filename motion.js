@@ -25,7 +25,7 @@ gsap.to('.hero h1', { y: 140, scale: 0.85, ease: 'none', scrollTrigger: hero });
 gsap.to('.hero p, .hero .btn', { y: 70, opacity: 0, ease: 'none', scrollTrigger: hero });
 
 all('h2').forEach(h => gsap.from(h, { x: -90, opacity: 0, scrollTrigger: { trigger: h, start: 'top 92%', end: 'top 60%', scrub: 1 } }));
-gsap.from('.chips.rv span', { scale: 0, rotation: -25, stagger: 0.05, ease: 'back.out(2)', scrollTrigger: { trigger: '.chips.rv', start: 'top 85%' } });
+all('.chips.rv').forEach(c => gsap.from(c.querySelectorAll('span'), { scale: 0, rotation: -25, stagger: 0.05, ease: 'back.out(2)', scrollTrigger: { trigger: c, start: 'top 85%' } }));
 
 all('section:not(.unwrap)').forEach((s, i) => {
   const b = document.createElement('i');
