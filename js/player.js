@@ -88,7 +88,6 @@
     add(cb, rc.rectangle(94, 108, 12, 10, base(108, { strokeWidth: 0.9 })));
     [[8, 8], [192, 8], [8, 120], [192, 120], [100, 92]].forEach(([x, y], i) => add(cb, rc.circle(x, y, 6, base(110 + i, { strokeWidth: 0.8 }))));
     add(cb, rc.rectangle(166, 26, 14, 14, base(116, { strokeWidth: 0.9 })));
-    const a = el('text', { x: 173, y: 37.5, class: 'tape-side', 'text-anchor': 'middle' }, cb); a.textContent = 'A';
     // hatch shading on the right edge of the shell
     add(cb, rc.rectangle(188, 84, 9, 40, base(117, { stroke: 'none', fill: INK, fillStyle: 'hachure', hachureGap: 2.8, fillWeight: 0.5 })));
 
@@ -143,14 +142,15 @@
     player.classList.toggle('is-inserted', inserted);
     const top = $('#musicToggle');
     top.setAttribute('aria-pressed', String(playing));
-    $('.topbar__label', top).textContent = playing ? 'Silence the music' : 'Play the music';
+    $('.topbar__label', top).textContent = playing ? 'pause music' : 'play music';
+    top.setAttribute('aria-label', playing ? 'Pause the music' : 'Play the music');
     const pp = $('#playPause');
     pp.setAttribute('aria-pressed', String(playing));
     $('.playpause__text', pp).textContent = playing ? 'pause' : 'play';
     $$('.key-cap', svg).forEach((k) => k.classList.toggle('is-down', playing && k.dataset.key === 'play'));
     $('#cassetteBtn').setAttribute('aria-hidden', String(inserted));
     $('#cassetteBtn').tabIndex = inserted ? -1 : 0;
-    hint(!inserted ? 'push the tape in.' : playing ? 'side A, playing.' : 'now press play.');
+    hint(!inserted ? 'push the tape in.' : playing ? 'playing.' : 'now press play.');
   }
 
   function pressKey(name) {
@@ -176,6 +176,7 @@
         }
         syncUI();
         setStatus('Cassette inserted. Press play.');
+        App.cat && App.cat.peek('insert');
         resolve();
       }, dur);
     });

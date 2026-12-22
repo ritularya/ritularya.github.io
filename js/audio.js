@@ -1,12 +1,13 @@
 /* Music engine.
-   1) Plays assets/audio/track.mp3 if you drop one in.
+   1) Plays the file named in js/config.js (assets/audio/track.mp3 by default).
    2) Otherwise falls back to a small lo-fi loop synthesised in the browser
       (Web Audio), with a bit of tape hiss, so the deck always works.
    Nothing ever autoplays: play() is only called from a click or key press. */
 (function () {
   'use strict';
   const App = (window.App = window.App || {});
-  const TRACK_URL = 'assets/audio/track.mp3';
+  const CFG = (window.SITE_CONFIG && window.SITE_CONFIG.song) || {};
+  const TRACK_URL = CFG.src || 'assets/audio/track.mp3';
 
   let ctx = null;
   let el = null;          // <audio> for the supplied track

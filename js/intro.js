@@ -3,12 +3,11 @@
 (function () {
   'use strict';
   const App = (window.App = window.App || {});
-  const { $, $$, el, rng } = App.u;
+  const { $, $$, el } = App.u;
 
   /* ---------------------------------------------------------
      The handwritten name (outlines of La Belle Aurore)
-     - a write-on mask reveals it stroke by stroke
-     - an erase mask is driven by scroll (an invisible eraser)
+     - a write-on mask reveals it stroke by stroke, once
      --------------------------------------------------------- */
   function buildName() {
     const svg = $('#nameSvg');
@@ -31,42 +30,12 @@
     const strokes = el('g', { fill: 'none', stroke: '#fff', 'stroke-width': '17', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mw);
     const contourEls = data.contours.map((d) => el('path', { d }, strokes));
 
-    const me = el('mask', { id: 'nmErase', maskUnits: 'userSpaceOnUse', x: vx - 40, y: vy - 40, width: vw + 80, height: vh + 80 }, defs);
-    el('rect', { x: vx - 40, y: vy - 40, width: vw + 80, height: vh + 80, fill: '#fff' }, me);
-    // eraser path: scrubbing zig-zags across the name, left to right
-    const r = rng(17);
-    let d = `M${vx - 30} ${vy - vh * 0.04}`;
-    const zigs = 17;
-    for (let i = 1; i <= zigs; i++) {
-      const x = vx - 30 + (vw + 60) * (i / zigs);
-      const y = i % 2 ? vy + vh * (0.97 + r() * 0.08) : vy - vh * (0.02 + r() * 0.06);
-      d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
-    }
-    const eraser = el('path', { d, fill: 'none', stroke: '#000', 'stroke-width': '118', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', pathLength: '1', 'stroke-dasharray': '1 1', 'stroke-dashoffset': '1' }, me);
-
-    // faint ghost of the graphite left behind once erased
+    // faint smudge of graphite under the ink
     const ghost = el('path', { d: data.full, class: 'ghost' }, svg);
     ghost.style.opacity = '0';
-    const outer = el('g', { mask: 'url(#nmErase)' }, svg);
-    const inner = el('g', { mask: 'url(#nmWrite)' }, outer);
+    const inner = el('g', { mask: 'url(#nmWrite)' }, svg);
     el('path', { d: data.full, class: 'ink', filter: 'url(#graphite)' }, inner);
 
-    // eraser crumbs that appear behind the eraser and drift down
-    const crumbs = el('g', { class: 'crumbs' }, svg);
-    const crumbList = [];
-    for (let i = 0; i < 22; i++) {
-      const t = 0.05 + (i / 22) * 0.9;
-      const c = el('ellipse', {
-        cx: (vx + vw * t + (r() - 0.5) * 50).toFixed(1),
-        cy: (vy + vh * (0.55 + r() * 0.45)).toFixed(1),
-        rx: (2 + r() * 4).toFixed(1), ry: (1.5 + r() * 2.5).toFixed(1),
-        fill: i % 5 === 0 ? '#e9b7b2' : '#8a8780',
-      }, crumbs);
-      c.style.opacity = 0;
-      crumbList.push({ c, t, fall: 30 + r() * 60 });
-    }
-
-    let lastE = -1;
     return {
       svg, contourEls, inner, ghost,
       write(instant) {
@@ -95,17 +64,6 @@
           ghost.style.opacity = '';
           res();
         }, acc + 900));
-      },
-      setErase(e) {
-        if (Math.abs(e - lastE) < 0.001) return;
-        lastE = e;
-        eraser.setAttribute('stroke-dashoffset', (1 - e).toFixed(4));
-        for (const k of crumbList) {
-          const v = e - k.t;
-          if (v <= 0 || e >= 0.999) { k.c.style.opacity = 0; continue; }
-          k.c.style.opacity = Math.max(0, 0.75 - v * 1.6).toFixed(2);
-          k.c.style.transform = `translateY(${(v * k.fall).toFixed(1)}px)`;
-        }
       },
     };
   }
@@ -180,11 +138,49 @@
     App.scroll.init();
     runIntro(nameCtl);
 
-    const sweep = $('#sweep');
-    if (sweep && App.notes) {
-      App.notes.onPile = (n) => sweep.classList.toggle('is-visible', n > 12);
-      sweep.addEventListener('click', () => App.notes.sweep());
-    }
+    App.nav && App.nav.init();
+    App.figure && App.figure.init();
+    songCredit();
+    wireSweep();
+
+    // clicking the name sometimes brings out the cat
+    const name = $('#name');
+    if (name) name.addEventListener('click', () => App.cat && App.cat.peek('name'));
+  }
+
+  /* "Now playing: title / artist", from js/config.js */
+  function songCredit() {
+    const song = (window.SITE_CONFIG && window.SITE_CONFIG.song) || {};
+    if (!song.title) return;
+    $$('[data-song-credit]').forEach((n) => {
+      n.textContent = '';
+      const k = document.createElement('span');
+      k.className = 'song-credit__k';
+      k.textContent = 'Now playing:';
+      n.append(k, ' ' + song.title + (song.artist ? ' \u2014 ' + song.artist : ''));
+      n.hidden = false;
+    });
+  }
+
+  /* bottom-left broom: shows up once notes have piled up */
+  function wireSweep() {
+    const btn = $('#sweep');
+    if (!btn || !App.notes) return;
+    let busy = false;
+    App.notes.onPile = (n) => {
+      if (n > 0) btn.hidden = false;
+      btn.classList.toggle('is-visible', n > 0 || busy);
+    };
+    btn.addEventListener('click', () => {
+      if (busy) return;
+      busy = true;
+      btn.classList.add('is-sweeping');
+      App.notes.sweep().then(() => {
+        busy = false;
+        btn.classList.remove('is-sweeping', 'is-visible');
+        btn.blur();
+      });
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

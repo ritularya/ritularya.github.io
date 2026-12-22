@@ -23,6 +23,7 @@
 
   /* =========================================================
      Section headings: write in from the left, erase out to the right
+     (data-write="in": write in only, never erased)
      ========================================================= */
   function prepareWrites() {
     $$('[data-write]').forEach((n) => {
@@ -327,7 +328,7 @@
   }
 
   /* =========================================================
-     Hero: eraser, line, page turn
+     Hero: line, page turn
      ========================================================= */
   const leaf = $('#leaf');
   const pageLeft = $('#pageLeft');
@@ -348,7 +349,6 @@
     if (state.pinned) {
       const p = clamp((sy - L.heroTop) / L.heroScroll);
       state.heroP = p;
-      if (App.name) App.name.setErase(smooth(0.02, 0.36, p));
       if (htA) {
         const a = (1 - smooth(0.05, 0.4, p)).toFixed(4);
         htA.style.strokeDashoffset = a; htB.style.strokeDashoffset = a;
@@ -371,10 +371,6 @@
       state.leafTurn = 0;
       if (leaf) leaf.style.transform = '';
       if (pageLeft) pageLeft.style.visibility = '';
-      if (App.name && !App.reduced) {
-        const bottom = L.nameTop + L.nameH - sy;
-        App.name.setErase(clamp((vh * 0.3 - bottom) / (vh * 0.3)));
-      }
     }
   }
 
@@ -408,6 +404,7 @@
     buildNotes();
     buildWrites();
     buildParallax();
+    App.nav && App.nav.measure();
   }
 
   function update() {
@@ -419,6 +416,7 @@
     updateNotes();
     updateWrites();
     updateParallax();
+    App.nav && App.nav.update(sy, vh);
   }
   function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 

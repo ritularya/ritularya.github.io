@@ -1,7 +1,10 @@
 /* Pencil-drawn music notes that float out of the deck, bounce off the top
    of the page, fall, and slowly pile up along the bottom edge.
    Two canvases: one for notes in the air (redrawn per frame), one for the
-   settled pile (drawn once per landing), so the cost stays tiny. */
+   settled pile (redrawn only when it changes), so the cost stays tiny.
+   - every note carries a pale paper halo, so it reads on the dark back cover
+   - a mouse brushing the pile nudges notes aside; they settle where they land
+   - sweep() pushes the whole pile off the page with a pencil broom */
 (function () {
   'use strict';
   const App = (window.App = window.App || {});
@@ -15,6 +18,8 @@
   const COL = 4;            // heightmap column width (px)
   const MAX_AIR = 46;
   const MAX_PILE = 700;
+  const GRAPHITE = '#3a3836';
+  const HALO = 'rgba(252,251,247,.94)';
   let W = 0, H = 0, dpr = 1;
   let heights = new Float32Array(1);
   let parts = [];
@@ -23,59 +28,68 @@
   let spawning = false;
   let raf = 0, lastT = 0, nextSpawn = 0;
   let lastScroll = window.scrollY;
+  let swept = [], broom = null, sweepDone = null;
+  let shuffleRaf = 0, shuffleT = 0;
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const maxPileH = () => (W < 700 ? 22 : 34);
 
   /* ---------- sprites: a few hand-drawn note shapes ---------- */
   function makeSprite(type, color, seed) {
-    const r = App.u.rng(seed);
-    const j = (v) => v + (r() - 0.5) * 1.4;
     const S = 34;
     const c = document.createElement('canvas');
     c.width = c.height = Math.round(S * dpr);
     const x = c.getContext('2d');
     x.scale(dpr, dpr);
-    x.strokeStyle = color; x.fillStyle = color;
     x.lineCap = 'round'; x.lineJoin = 'round';
 
-    const head = (cx, cy, filled) => {
-      for (let pass = 0; pass < 2; pass++) {
-        x.save(); x.translate(j(cx), j(cy)); x.rotate(-0.42 + (r() - 0.5) * 0.15);
-        x.beginPath(); x.ellipse(0, 0, 5.2, 3.6, 0, 0, Math.PI * 2);
-        x.lineWidth = pass ? 0.7 : 1.3;
-        if (filled && !pass) x.fill(); else x.stroke();
-        x.restore();
-      }
-    };
-    const line = (x1, y1, x2, y2, w) => {
-      x.lineWidth = w; x.beginPath(); x.moveTo(j(x1), j(y1));
-      x.quadraticCurveTo(j((x1 + x2) / 2), j((y1 + y2) / 2), j(x2), j(y2)); x.stroke();
-    };
+    // pass 0 draws a fat pale halo, pass 1 the note; both share the same jitter
+    for (let pass = 0; pass < 2; pass++) {
+      const halo = pass === 0;
+      const r = App.u.rng(seed);
+      const j = (v) => v + (r() - 0.5) * 1.4;
+      const extra = halo ? 2.8 : 0;
+      x.strokeStyle = x.fillStyle = halo ? HALO : color;
 
-    if (type === 0) { // eighth note
-      head(12, 25, true); line(16.6, 23.5, 17, 5, 1.4);
-      x.lineWidth = 1.4; x.beginPath(); x.moveTo(17, 5); x.bezierCurveTo(19, 10, 26, 11, 23, 19); x.stroke();
-    } else if (type === 1) { // beamed pair
-      head(8, 26, true); head(23, 23, true);
-      line(12.6, 24.6, 12.8, 7, 1.4); line(27.6, 21.5, 27.8, 4, 1.4);
-      line(12.8, 7, 27.8, 4, 3); line(12.8, 11, 27.8, 8, 1.6);
-    } else if (type === 2) { // quarter
-      head(13, 25, true); line(17.6, 23.4, 18, 4, 1.4);
-    } else { // half note
-      head(13, 25, false); line(17.6, 23.4, 18, 5, 1.3);
+      const head = (cx, cy, filled) => {
+        for (let k = 0; k < 2; k++) {
+          x.save(); x.translate(j(cx), j(cy)); x.rotate(-0.42 + (r() - 0.5) * 0.15);
+          x.beginPath(); x.ellipse(0, 0, 5.2, 3.6, 0, 0, Math.PI * 2);
+          x.lineWidth = (k ? 0.7 : 1.3) + extra;
+          if (halo) { if (!k) { x.fill(); x.stroke(); } }
+          else if (filled && !k) x.fill(); else x.stroke();
+          x.restore();
+        }
+      };
+      const line = (x1, y1, x2, y2, w) => {
+        x.lineWidth = w + extra; x.beginPath(); x.moveTo(j(x1), j(y1));
+        x.quadraticCurveTo(j((x1 + x2) / 2), j((y1 + y2) / 2), j(x2), j(y2)); x.stroke();
+      };
+
+      if (type === 0) { // eighth note
+        head(12, 25, true); line(16.6, 23.5, 17, 5, 1.4);
+        x.lineWidth = 1.4 + extra; x.beginPath(); x.moveTo(17, 5); x.bezierCurveTo(19, 10, 26, 11, 23, 19); x.stroke();
+      } else if (type === 1) { // beamed pair
+        head(8, 26, true); head(23, 23, true);
+        line(12.6, 24.6, 12.8, 7, 1.4); line(27.6, 21.5, 27.8, 4, 1.4);
+        line(12.8, 7, 27.8, 4, 3); line(12.8, 11, 27.8, 8, 1.6);
+      } else if (type === 2) { // quarter
+        head(13, 25, true); line(17.6, 23.4, 18, 4, 1.4);
+      } else { // half note
+        head(13, 25, false); line(17.6, 23.4, 18, 5, 1.3);
+      }
     }
     return { c, s: S };
   }
   function buildSprites() {
     sprites = [];
     for (let t = 0; t < 4; t++) {
-      for (let k = 0; k < 2; k++) sprites.push(makeSprite(t, '#2b2b2b', 11 + t * 7 + k * 31));
+      for (let k = 0; k < 2; k++) sprites.push(makeSprite(t, GRAPHITE, 11 + t * 7 + k * 31));
     }
     sprites.push(makeSprite(0, App.RED || '#d8261c', 99));
     sprites.push(makeSprite(1, App.RED || '#d8261c', 199));
   }
-  const pickSprite = () => (Math.random() < 0.14 ? sprites[8 + (Math.random() * 2) | 0] : sprites[(Math.random() * 8) | 0]);
+  const pickSprite = () => (Math.random() < 0.16 ? sprites[8 + (Math.random() * 2) | 0] : sprites[(Math.random() * 8) | 0]);
 
   /* ---------- sizing ---------- */
   function resize() {
@@ -91,7 +105,8 @@
     // rebuild the heightmap + redraw the pile, re-flowing settled notes to the new width
     heights = new Float32Array(Math.ceil(W / COL) + 1);
     const old = pile; pile = [];
-    old.forEach((p) => settle(Math.min(p.x, W - 10), p.sprite, p.rot, p.scale, true));
+    old.forEach((p) => settle(Math.min(p.x + p.dx, W - 10), p.sprite, p.rot, p.scale, true));
+    drawPile();
   }
 
   function heightAt(x) {
@@ -113,9 +128,9 @@
     const h0 = heightAt(best);
     if (h0 >= maxPileH()) return false;
     const y = H - h0 - size * 0.42;
-    const p = { x: best, y, rot, sprite, scale };
+    const p = { x: best, y, rot, sprite, scale, dx: 0, vx: 0, dy: 0, vy: 0, dr: 0 };
     pile.push(p);
-    drawSprite(pctx, p.sprite, p.x, p.y, p.rot, p.scale, 0.85);
+    if (!quiet) drawNote(pctx, p);
     // raise the heightmap under the note
     const half = size * 0.5;
     for (let xx = best - half; xx <= best + half; xx += COL) {
@@ -136,6 +151,58 @@
     ctx.drawImage(sp.c, -s / 2, -s / 2, s, s);
     ctx.restore();
   }
+  const drawNote = (ctx, p) => drawSprite(ctx, p.sprite, p.x + p.dx, p.y + p.dy, p.rot + p.dr, p.scale, 0.92);
+  function drawPile() {
+    pctx.clearRect(0, 0, W, H);
+    for (const p of pile) drawNote(pctx, p);
+  }
+
+  /* ---------- the mouse brushing the pile ---------- */
+  function onPointer(e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    if (!pile.length || swept.length) return;
+    const my = e.clientY, mx = e.clientX;
+    if (my < H - maxPileH() - 46) return;
+    const R = 42;
+    let moved = false;
+    for (const p of pile) {
+      const px = p.x + p.dx;
+      const ddx = px - mx;
+      if (ddx > R || ddx < -R) continue;
+      const ddy = p.y - my;
+      if (ddy > 40 || ddy < -40) continue;
+      const d = Math.hypot(ddx, ddy * 0.7);
+      if (d >= R) continue;
+      const push = (R - d) / R;
+      const dir = ddx === 0 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(ddx);
+      p.vx += dir * push * (110 + Math.random() * 60);
+      p.vy -= push * 60;
+      moved = true;
+    }
+    if (moved && !shuffleRaf) { shuffleT = 0; shuffleRaf = requestAnimationFrame(shuffle); }
+  }
+  function shuffle(t) {
+    shuffleRaf = 0;
+    const dt = Math.min(0.05, (t - (shuffleT || t)) / 1000);
+    shuffleT = t;
+    let active = false;
+    for (const p of pile) {
+      if (!p.vx && !p.vy && !p.dy) continue;
+      p.dx += p.vx * dt;
+      p.vx *= Math.pow(0.02, dt);                 // friction: slides a little, then stops
+      if (p.dx > 30) { p.dx = 30; p.vx = 0; }
+      if (p.dx < -30) { p.dx = -30; p.vx = 0; }
+      p.vy += 900 * dt;                           // tiny hop, then back down
+      p.dy = Math.min(0, p.dy + p.vy * dt);
+      if (p.dy === 0 && p.vy > 0) p.vy = 0;
+      p.dr = p.dx * 0.012;
+      if (Math.abs(p.vx) < 2) p.vx = 0;
+      if (p.vx || p.vy || p.dy) active = true;
+    }
+    drawPile();
+    if (active) shuffleRaf = requestAnimationFrame(shuffle);
+  }
+  window.addEventListener('pointermove', onPointer, { passive: true });
 
   /* ---------- simulation ---------- */
   function spawn() {
@@ -169,7 +236,7 @@
           p.y = Math.max(p.y, top + half);
           p.vy = rand(10, 60);
           if (p.fromTop) {
-            // launched from the top-right control: aim for a random spot along the bottom
+            // launched from the header control: aim for a random spot along the bottom
             const tFall = Math.sqrt((2 * Math.max(200, H - p.y)) / 560);
             p.vx = (rand(W * 0.04, W * 0.96) - p.x) / tFall;
           } else p.vx = rand(-40, 40);
@@ -185,16 +252,72 @@
         if (p.x > W - half) { p.x = W - half; p.vx = -Math.abs(p.vx) * 0.5; }
         const ground = H - heightAt(p.x) - half * 0.84;
         if (p.y >= ground) {
-          settle(p.x, p.sprite, p.rot * 0.6 + rand(-0.5, 0.5), p.scale);
+          if (swept.length) {
+            // mid-sweep: just let it slide off with the rest
+            swept.push({ ...p, dx: 0, dy: 0, dr: 0, delay: 0, vx: rand(500, 800), vy: -rand(60, 160), vr: rand(2, 6), y: ground });
+          } else settle(p.x, p.sprite, p.rot * 0.6 + rand(-0.5, 0.5), p.scale);
           parts.splice(i, 1);
         }
       }
     }
   }
 
+  /* ---------- the broom ---------- */
+  // same broom as the button icon: handle, red binding, fanned bristles (origin at the bristle tips)
+  const BROOM_HANDLE = new Path2D('M20 -6v26');
+  const BROOM_HEAD = new Path2D('M14.6 23.5h10.8l5.6 13.5H9z');
+  const BROOM_BRISTLES = new Path2D('M15.6 27l-2.6 9.4M20 27v9.6M24.4 27l2.6 9.4');
+  const BROOM_BAND = new Path2D('M15.2 19.6h9.6v3.9h-9.6z');
+  function drawBroom(x, y, tilt) {
+    fctx.save();
+    fctx.translate(x, y);
+    fctx.rotate(tilt);
+    fctx.scale(1.9, 1.9);
+    fctx.translate(-20, -37);
+    fctx.lineCap = 'round'; fctx.lineJoin = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      const halo = !pass;
+      fctx.strokeStyle = halo ? HALO : GRAPHITE;
+      fctx.lineWidth = (halo ? 4 : 0) + 2.2; fctx.stroke(BROOM_HANDLE);
+      fctx.fillStyle = halo ? HALO : '#fcfbf7';
+      fctx.lineWidth = (halo ? 4 : 0) + 1.5; fctx.fill(BROOM_HEAD); fctx.stroke(BROOM_HEAD);
+      fctx.lineWidth = (halo ? 3 : 0) + 1; fctx.stroke(BROOM_BRISTLES);
+    }
+    fctx.fillStyle = App.RED || '#d8261c'; fctx.strokeStyle = GRAPHITE; fctx.lineWidth = 1.3;
+    fctx.fill(BROOM_BAND); fctx.stroke(BROOM_BAND);
+    fctx.restore();
+  }
+
+  function stepSweep(dt) {
+    if (broom) {
+      broom.t += dt;
+      broom.x = -40 + (W + 120) * Math.min(1, broom.t / broom.dur);
+      if (broom.t >= broom.dur) broom = null;
+    }
+    for (let i = swept.length - 1; i >= 0; i--) {
+      const p = swept[i];
+      if (p.delay > 0) {
+        // wait for the broom to reach it
+        if (broom && broom.x + 30 < p.x) continue;
+        p.delay = 0;
+      }
+      p.vy += 900 * dt;
+      p.x += p.vx * dt;
+      p.y = Math.min(H - 6, p.y + p.vy * dt);
+      if (p.y >= H - 6) p.vy = -Math.abs(p.vy) * 0.3;
+      p.vx *= Math.pow(0.6, dt);
+      p.rot += p.vr * dt;
+      p.t = (p.t || 0) + dt;
+      if (p.x > W + 40 || p.t > 2.2) swept.splice(i, 1);
+    }
+    if (!broom && !swept.length && sweepDone) { const d = sweepDone; sweepDone = null; d(); }
+  }
+
   function draw() {
     fctx.clearRect(0, 0, W, H);
     for (const p of parts) drawSprite(fctx, p.sprite, p.x, p.y, p.rot, p.scale, p.alpha);
+    for (const p of swept) drawSprite(fctx, p.sprite, p.x, p.y, p.rot, p.scale, Math.max(0, 0.92 - Math.max(0, (p.t || 0) - 1.4)));
+    if (broom) drawBroom(broom.x, H - 2, -0.42 + Math.sin(broom.t * 26) * 0.14);
   }
 
   function loop(t) {
@@ -207,8 +330,9 @@
       nextSpawn = t + rand(380, 620);
     }
     step(dt);
+    stepSweep(dt);
     draw();
-    if (spawning || parts.length) raf = requestAnimationFrame(loop);
+    if (spawning || parts.length || swept.length || broom) raf = requestAnimationFrame(loop);
     else { lastT = 0; fctx.clearRect(0, 0, W, H); }
   }
 
@@ -235,11 +359,27 @@
       spawning = true; nextSpawn = 0; kick();
     },
     stop() { spawning = false; },
+    /* push the whole pile off the right edge with a pencil broom; resolves when it's done */
     sweep() {
-      pile = [];
-      heights.fill(0);
-      pileCv.animate ? pileCv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).onfinish = () => pctx.clearRect(0, 0, W, H) : pctx.clearRect(0, 0, W, H);
-      App.notes.onPile && App.notes.onPile(0);
+      return new Promise((resolve) => {
+        const old = pile;
+        pile = [];
+        heights.fill(0);
+        pctx.clearRect(0, 0, W, H);
+        if (App.reduced || !old.length) {
+          App.notes.onPile && App.notes.onPile(0);
+          resolve();
+          return;
+        }
+        swept = swept.concat(old.map((p) => ({
+          sprite: p.sprite, scale: p.scale, rot: p.rot + p.dr,
+          x: p.x + p.dx, y: p.y + p.dy, delay: 1, t: 0,
+          vx: rand(560, 980), vy: -rand(80, 260), vr: rand(2, 7),
+        })));
+        broom = { t: 0, dur: 0.95, x: -40 };
+        sweepDone = () => { App.notes.onPile && App.notes.onPile(0); resolve(); };
+        kick();
+      });
     },
     get count() { return pile.length; },
     onPile: null,

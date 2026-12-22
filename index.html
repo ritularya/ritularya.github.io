@@ -19,20 +19,43 @@
 <body class="is-intro">
 <a class="skip-link" href="#main">Skip to the content</a>
 
-<!-- ============ Persistent top-right controls ============ -->
-<div class="topbar" role="region" aria-label="Music and résumé">
-  <button class="topbar__music" id="musicToggle" type="button" aria-pressed="false">
-    <svg class="mini-tape" viewBox="0 0 40 26" aria-hidden="true">
-      <path d="M2.5 3.2c11-.9 24-.6 35 .1.6 6.2.5 13.4-.2 19.6-11.6.7-23.3.6-34.6-.2-.6-6.4-.6-13.2-.2-19.5z" fill="#fcfbf7" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
-      <path d="M9 22.5l3.2-5.4h15.4l3.3 5.4" fill="none" stroke="currentColor" stroke-width="1.2"/>
-      <rect x="6" y="5.6" width="28" height="3" fill="#d8261c" opacity=".9"/>
-      <g class="mini-tape__reel"><circle cx="13" cy="12.6" r="3.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13 9.4v6.4M9.8 12.6h6.4" stroke="currentColor" stroke-width="1"/></g>
-      <g class="mini-tape__reel"><circle cx="27" cy="12.6" r="3.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M27 9.4v6.4M23.8 12.6h6.4" stroke="currentColor" stroke-width="1"/></g>
-    </svg>
-    <span class="topbar__label">Play the music</span>
-  </button>
-  <a class="topbar__cv" href="assets/resume/Ritul_Arya_Resume.pdf" download>Résumé <span aria-hidden="true">↓</span></a>
-</div>
+<!-- ============ Header: brand, section links, music, résumé ============ -->
+<header class="topbar" id="topbar">
+  <div class="topbar__left">
+    <a class="brand" id="brand" href="#top" aria-label="Ritul Arya, back to the beginning"><span class="brand__name">Ritul Arya</span></a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <button class="nav__toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navList">
+        <svg class="nav__burger" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 3.2c6-.6 13-.7 20-.2M2.4 9.1c5.6-.4 12-.4 19.2.1M2 15c6.4-.5 13-.4 19.6 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span class="nav__toggle-label">contents</span>
+      </button>
+      <ul class="nav__list" id="navList">
+        <li><a href="#top" data-nav="top">Intro</a></li>
+        <li><a href="#skills" data-nav="skills">Skills</a></li>
+        <li><a href="#experience" data-nav="experience">Experience</a></li>
+        <li><a href="#publication" data-nav="publication">Publication</a></li>
+        <li><a href="#projects" data-nav="projects">Projects</a></li>
+        <li><a href="#education" data-nav="education">Education</a></li>
+        <li><a href="#certificates" data-nav="certificates">Certificates</a></li>
+        <li><a href="#leadership" data-nav="leadership">Leadership</a></li>
+        <li><a href="#contact" data-nav="contact">Contact</a></li>
+        <li class="nav__cv"><a href="assets/resume/Ritul_Arya_Resume.pdf" download>Résumé <span aria-hidden="true">&darr;</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="topbar__right">
+    <button class="topbar__music" id="musicToggle" type="button" aria-pressed="false" aria-label="Play the music">
+      <svg class="mini-tape" viewBox="0 0 40 26" aria-hidden="true">
+        <path d="M2.5 3.2c11-.9 24-.6 35 .1.6 6.2.5 13.4-.2 19.6-11.6.7-23.3.6-34.6-.2-.6-6.4-.6-13.2-.2-19.5z" fill="#fcfbf7" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M9 22.5l3.2-5.4h15.4l3.3 5.4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        <rect x="6" y="5.6" width="28" height="3" fill="#d8261c" opacity=".9"/>
+        <g class="mini-tape__reel"><circle cx="13" cy="12.6" r="3.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13 9.4v6.4M9.8 12.6h6.4" stroke="currentColor" stroke-width="1"/></g>
+        <g class="mini-tape__reel"><circle cx="27" cy="12.6" r="3.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M27 9.4v6.4M23.8 12.6h6.4" stroke="currentColor" stroke-width="1"/></g>
+      </svg>
+      <span class="topbar__label" aria-hidden="true">play music</span>
+    </button>
+    <a class="topbar__cv" href="assets/resume/Ritul_Arya_Resume.pdf" download>Résumé <span aria-hidden="true">&darr;</span></a>
+  </div>
+</header>
 
 <!-- Music-note particles live on this layer (decorative) -->
 <canvas class="notes-layer" id="notesFly" aria-hidden="true"></canvas>
@@ -52,29 +75,25 @@
       <!-- Left page: introduction -->
       <div class="page page--left" id="pageLeft">
         <div class="page__inner intro">
-          <p class="caps intro__kicker">Sketchbook <span class="dot">·</span> Kolkata, India</p>
-
           <h1 class="name" id="name">
             <span class="sr-only">Ritul Arya</span>
             <svg class="name__svg" id="nameSvg" aria-hidden="true" focusable="false"></svg>
             <span class="annot annot--me" aria-hidden="true">
-              <svg viewBox="0 0 70 50" class="doodle-arrow"><path class="draw" d="M66 6c-14 2-30 9-40 22-3 4-6 10-8 15M18 43c-1-5-1-9 0-13M18 43c4-2 9-3 13-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <span>that's me</span>
+              <span class="annot--me__text">that's me</span>
+              <svg viewBox="0 0 60 46" class="doodle-arrow"><path class="draw" d="M50 5C38 6 24 13 17 24c-3 5-5 10-6 16M11 40c-2-4-3-8-3-12M11 40c3-2 7-4 11-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
           </h1>
 
-          <p class="intro__role reveal-in">R&amp;D Engineer&nbsp;1, Software <span class="intro__at">at Keysight Technologies</span></p>
+          <p class="intro__role reveal-in">R&amp;D Engineer&nbsp;1 <span class="intro__bar" aria-hidden="true">|</span><span class="sr-only">,</span> Software <span class="intro__bar intro__bar--2" aria-hidden="true">|</span><span class="sr-only">,</span> <span class="intro__at">Keysight Technologies</span></p>
 
-          <p class="intro__lede reveal-in">I write C that checks whether other machines are telling the truth.</p>
+          <p class="intro__lede reveal-in">I write C that checks whether other machines are telling the truth. <span class="intro__lede2">And I spend my days finding out why packets misbehave.</span></p>
 
-          <p class="intro__body reveal-in">Specifically: protocol conformance tests for <span class="mark" data-rough="circle" data-color="red">RDMA</span> networking, the plumbing that moves data quickly between machines in AI infrastructure. Most days that means reading a specification, turning each "must" into a test, and squinting at packet captures until somebody's bug owns up. Off the clock, the pencil does something prettier.</p>
+          <p class="intro__body reveal-in">Specifically: protocol conformance tests for <span class="mark" data-rough="circle" data-color="red">RDMA</span> networking, the plumbing that moves data quickly between machines in AI infrastructure. Most days that means reading a specification, turning each "must" into a test, and squinting at packet captures until somebody's bug owns up.</p>
 
           <div class="intro__actions reveal-in">
             <a class="btn-sketch" href="assets/resume/Ritul_Arya_Resume.pdf" download data-rough="box">Download the résumé <span aria-hidden="true">↓</span></a>
             <span class="annot annot--pdf" aria-hidden="true">the paper version</span>
           </div>
-
-          <p class="intro__sides reveal-in" aria-hidden="true"><span>side&nbsp;A: protocols &amp; packets</span> <span class="sep">/</span> <span>side&nbsp;B: pencils &amp; paper</span></p>
 
           <!-- small doodles -->
           <svg class="doodle doodle--plane" viewBox="0 0 120 70" aria-hidden="true" data-parallax="-0.04"><path class="draw" d="M4 60c14-4 26-12 34-22M44 34c6-4 11-7 17-8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 5" stroke-linecap="round"/><path class="draw" d="M70 26l46-20-30 40-6-14-10-6zm10 6l36-26M80 32l-2 14 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
@@ -84,25 +103,29 @@
         <span class="folio">01</span>
       </div>
 
-      <!-- Right page, underneath the turning leaf: a packet sketch -->
-      <div class="page page--under" id="pageUnder" aria-label="Sketch of a RoCEv2 packet">
-        <div class="page__inner packet">
-          <p class="fig-label">fig. 02 &mdash; a RoCEv2 packet, roughly</p>
-          <div class="packet__row" id="packetRow">
-            <span class="pk pk--eth">Ethernet</span>
-            <span class="pk pk--ip">IPv4 / IPv6</span>
-            <span class="pk pk--udp">UDP</span>
-            <span class="pk pk--bth">IB BTH</span>
-            <span class="pk pk--pay">payload</span>
-            <span class="pk pk--icrc"><span data-rough="circle" data-color="red">ICRC</span></span>
-            <span class="pk pk--fcs">FCS</span>
+      <!-- Right page, underneath the turning leaf: what conformance testing looks like -->
+      <div class="page page--under" id="pageUnder">
+        <figure class="page__inner fig2" aria-labelledby="fig2Label">
+          <p class="fig-label" id="fig2Label">fig. 02 &mdash; conformance testing, roughly</p>
+          <div class="fig2__art">
+            <svg class="fig2__svg" id="fig2Svg" viewBox="0 0 640 400" role="img" aria-label="Pencil sketch: a tester machine and a device under test exchange packets over a network cable. A magnifying glass in the middle checks every packet; most get a tick, one gets a red cross.">
+              <g id="f2Back"></g>
+              <g id="f2Packets"></g>
+              <g id="f2Lens"></g>
+              <g class="f2-labels">
+                <text x="104" y="300" class="f2-cap">the tester</text>
+                <text x="104" y="322" class="f2-sub">asks questions</text>
+                <text x="540" y="300" class="f2-cap">the device</text>
+                <text x="540" y="322" class="f2-sub">must answer</text>
+                <text x="540" y="344" class="f2-sub">by the book</text>
+                <text x="320" y="62" class="f2-note">every packet, checked against the spec</text>
+                <text x="426" y="162" class="f2-lane">ask &rarr;</text>
+                <text x="214" y="266" class="f2-lane">&larr; answer</text>
+              </g>
+            </svg>
           </div>
-          <p class="packet__note packet__note--udp">UDP destination port 4791 <span aria-hidden="true">&uarr;</span></p>
-          <p class="packet__note packet__note--bth"><span aria-hidden="true">&uarr;</span> the InfiniBand transport header, riding in UDP</p>
-          <p class="packet__note packet__note--icrc">invariant CRC <span aria-hidden="true">&uarr;</span></p>
-          <p class="packet__caption">Every test in the next few pages ends the same way: a capture like this, read field by field against the specification.</p>
-          <svg class="doodle doodle--magnifier" viewBox="0 0 120 120" aria-hidden="true"><circle class="draw" cx="48" cy="48" r="30" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="48" cy="48" r="22" fill="none" stroke="currentColor" stroke-width=".8" opacity=".5"/><path class="draw" d="M70 70l34 34M74 66l34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M34 40c3-6 8-9 14-10" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/></svg>
-        </div>
+          <figcaption class="fig2__caption">One machine talks to another, and every packet that crosses the wire is checked against the specification. When the device says something the spec doesn't allow, <span class="fig2__red">the test catches it</span>. That's the job.</figcaption>
+        </figure>
         <span class="folio">04</span>
       </div>
 
@@ -131,7 +154,7 @@
                     <g id="cBody"></g>
                     <g id="reelL" class="reel"></g>
                     <g id="reelR" class="reel"></g>
-                    <text x="100" y="36" text-anchor="middle" class="tape-label">side A &middot; R.A. mix</text>
+                    <text x="100" y="36" text-anchor="middle" class="tape-label">R.A. mix</text>
                   </g>
                 </g>
                 <g id="pFront"></g>
@@ -156,14 +179,15 @@
                 <input type="range" id="volume" min="0" max="1" step="0.01" value="0.6" aria-label="Volume">
               </label>
             </div>
+            <p class="song-credit" data-song-credit hidden></p>
 
             <div class="jcard" aria-label="Liner notes">
-              <p class="jcard__title">liner notes &mdash; side A</p>
+              <p class="jcard__title">liner notes</p>
               <ol class="jcard__list">
-                <li><b>A1</b> 65+ conformance test variants, delivered to Meta</li>
-                <li><b>A2</b> Excellence award from a Keysight division (team)</li>
-                <li><b>A3</b> Top&nbsp;5 of about 20 interns</li>
-                <li><b>A4</b> Co-inventor, IP.com Journal publication</li>
+                <li><b>01</b> 65+ conformance test variants, delivered to Meta</li>
+                <li><b>02</b> Excellence award from a Keysight division (team)</li>
+                <li><b>03</b> Top&nbsp;5 of about 20 interns</li>
+                <li><b>04</b> Co-inventor, IP.com Journal publication</li>
               </ol>
             </div>
           </div>
@@ -191,16 +215,10 @@
           <div class="cover__label">
             <span class="caps">sketchbook</span>
             <span class="cover__name">Ritul Arya</span>
-            <span class="cover__small">side A: engineering &middot; side B: illustration</span>
           </div>
           <span class="cover__hint">tap to open &rarr;</span>
         </div>
-        <div class="cover__back">
-          <div class="bookplate">
-            <span class="caps">this book belongs to</span>
-            <span class="bookplate__line"></span>
-          </div>
-        </div>
+        <div class="cover__back"></div>
       </div>
 
       <!-- Spiral binding along the gutter -->
@@ -240,7 +258,7 @@
         <div class="inv-row">
           <dt class="inv-cat">Languages</dt>
           <dd class="inv-items"><span class="hl" data-rough="circle" data-color="red">C</span><span>Bash</span>
-            <span class="annot annot--inv" aria-hidden="true">&larr; core strength</span></dd>
+            <span class="annot annot--inv" aria-hidden="true">core strength</span></dd>
         </div>
         <div class="inv-row">
           <dt class="inv-cat">Networking &amp; protocols</dt>
@@ -253,7 +271,7 @@
         <div class="inv-row">
           <dt class="inv-cat">Debugging &amp; analysis</dt>
           <dd class="inv-items"><span class="hl" data-rough="underline">Wireshark</span><span>tshark</span><span>tcpdump</span><span>gdb</span><span>Packet capture analysis</span>
-            <span class="annot annot--inv" aria-hidden="true">where packets confess &rarr;</span></dd>
+            <span class="annot annot--inv" aria-hidden="true">where packets confess</span></dd>
         </div>
         <div class="inv-row">
           <dt class="inv-cat">Platforms</dt>
@@ -285,14 +303,13 @@
   <section class="sheet experience" id="experience" aria-labelledby="exp-title">
     <div class="sheet__inner">
       <header class="exp-head">
-        <p class="caps">03 &mdash; work experience</p>
-        <h2 class="display" id="exp-title" data-write>Experience, <em>so far</em></h2>
-        <p class="exp-head__note">A line, drawn as you go. Each note gets stuck on when you arrive and peeled off once you've moved past it.</p>
+        <p class="caps">03 &mdash; experience</p>
+        <h2 class="display" id="exp-title" data-write>Work <em>experience</em></h2>
       </header>
 
       <div class="timeline" id="timeline">
 
-        <!-- Row 1 : current role  |  projects from the role -->
+        <!-- Row 1 : current role  |  the project it is built around -->
         <div class="tl-row" data-year="2025 &rarr; now">
           <div class="tl-col tl-col--left">
             <article class="note note--butter note--big" style="--rot:-1.2deg" aria-labelledby="n-role">
@@ -303,25 +320,14 @@
                 <div class="note__body">
                   <p class="note__kicker r">August 2025 &ndash; Present</p>
                   <h3 class="note__title r" id="n-role">R&amp;D Engineer&nbsp;1, Software</h3>
-                  <p class="note__org r">Keysight Technologies &middot; Kolkata, India (onsite)</p>
-                  <p class="r">I'm on the Meta-RoCE conformance team, which builds a protocol conformance test product for Meta-RoCE, Meta's RDMA transport protocol for AI accelerators. The product is built on IxANVL, Keysight's conformance test framework, written in C. I joined the team in September 2025.</p>
-                  <h4 class="note__sub r">What I do</h4>
+                  <p class="note__org r">Keysight Technologies &middot; Kolkata, India</p>
+                  <p class="r">I work on MetaRoCE protocol conformance testing: developing and maintaining protocol validation tests with Keysight's IXN platform and conformance testing infrastructure.</p>
                   <ul class="note__list">
-                    <li class="r">Turn protocol specification requirements into conformance tests in C, and verify on-the-wire behaviour with packet captures</li>
-                    <li class="r">Develop tests covering reliability, sequencing, congestion control, packet formats, error handling, multipath and failover</li>
-                    <li class="r">Debug protocol and test failures, fix defects in shared protocol libraries and remove timing-related flakiness</li>
-                    <li class="r">Resolve QA-reported issues through specification analysis, separating test defects from gaps in the reference implementation</li>
-                    <li class="r">Work in a review-based workflow with pull requests, Jira tracking and daily team coordination</li>
+                    <li class="r"><b>65+</b> conformance test variants delivered to Meta</li>
+                    <li class="r">Debugging protocol behaviour and investigating test failures, down to the packet captures</li>
+                    <li class="r">Now validating a compressed-header variant of the protocol, as part of the same MetaRoCE project</li>
                   </ul>
-                  <h4 class="note__sub r">Impact</h4>
-                  <ul class="note__list note__list--impact">
-                    <li class="r"><b>65+</b> conformance test variants delivered to Meta in staged releases</li>
-                    <li class="r">Wrote the protocol code for four RDMA operations (Write, Send, Read and Read Response) during ramp-up</li>
-                    <li class="r">Handled about <b>50</b> Jira issues</li>
-                    <li class="r">Improved failure logs and refactored shared test code for readability by QA and the customer</li>
-                    <li class="r">Completed the invention disclosure from my internship work for publication</li>
-                  </ul>
-                  <p class="note__stack r">C · IxANVL · Meta-RoCE · RDMA · Linux · Docker · IPv6 · Wireshark · tshark · tcpdump · gdb · Make · Git · GitHub · Jira</p>
+                  <p class="note__stack r">C · RDMA · Linux · Docker · Wireshark · tshark · tcpdump · gdb · Git · Jira</p>
                 </div>
                 <span class="note__curl" aria-hidden="true"></span>
               </div>
@@ -329,67 +335,28 @@
           </div>
 
           <div class="tl-col tl-col--right">
-            <p class="tl-annot" aria-hidden="true">projects from the full-time role <span>&darr;</span></p>
-            <article class="note note--card" style="--rot:1.4deg" aria-labelledby="n-p1">
+            <p class="tl-annot" aria-hidden="true">the project <span>&darr;</span></p>
+            <article class="note note--card note--project" style="--rot:1.2deg" aria-labelledby="n-meta">
               <div class="note__shadow"></div>
               <div class="note__paper">
                 <span class="tape tape--corner" aria-hidden="true"></span>
                 <div class="note__body">
-                  <p class="note__kicker r">November 2025 &ndash; October 2026</p>
-                  <h3 class="note__title r" id="n-p1">Meta-RoCE Transport Conformance Testing</h3>
-                  <p class="r">Conformance coverage for the core transport of an RDMA protocol built for AI accelerators.</p>
-                  <ul class="note__list">
-                    <li class="r">Built tests for reliable delivery, sequencing, congestion control, packet formats and error handling, across several RDMA operation types</li>
-                    <li class="r">Delivered the first phase to Meta in staged releases</li>
-                    <li class="r">Followed up with refactoring, clearer diagnostics and fixes from QA feedback</li>
-                  </ul>
-                  <p class="note__stack r">C · IxANVL · RDMA · Docker · Wireshark · tcpdump</p>
+                  <p class="note__kicker r">August 2025 &ndash; Present</p>
+                  <h3 class="note__title r" id="n-meta">MetaRoCE Conformance Testing</h3>
+                  <p class="r">One continuous project: a conformance test product for MetaRoCE, Meta's RDMA transport protocol for AI accelerators, delivered to Meta in staged releases.</p>
+                  <div class="subproj r" aria-labelledby="n-comp">
+                    <p class="subproj__part" aria-hidden="true">part of MetaRoCE</p>
+                    <p class="note__kicker">August 2026 &ndash; Present &middot; current work</p>
+                    <h4 class="subproj__title" id="n-comp">Compressed Header Protocol Variant Validation</h4>
+                    <p>Conformance testing for a variant of the protocol that compresses its packet headers to reduce overhead, run against a real device under test and checked against the specification with packet captures.</p>
+                  </div>
                 </div>
-                <span class="note__curl" aria-hidden="true"></span>
-              </div>
-            </article>
-
-            <article class="note note--card" style="--rot:-1deg" aria-labelledby="n-p2">
-              <div class="note__shadow"></div>
-              <div class="note__paper">
-                <span class="tape tape--top" aria-hidden="true"></span>
-                <div class="note__body">
-                  <p class="note__kicker r">July &ndash; September 2026</p>
-                  <h3 class="note__title r" id="n-p2">Multipath and Port Failover Validation</h3>
-                  <p class="r">Validation of how the protocol spreads traffic over several network paths and recovers when a port fails.</p>
-                  <ul class="note__list">
-                    <li class="r">Developed tests for path selection, failover to a remaining port and safe recovery of a restored port</li>
-                    <li class="r">Extended the test setup to support devices with two network interfaces</li>
-                    <li class="r">Added protocol support for port status reporting</li>
-                  </ul>
-                  <p class="note__stack r">C · IxANVL · IPv6 · Docker · gdb</p>
-                </div>
-                <span class="note__curl" aria-hidden="true"></span>
-              </div>
-            </article>
-
-            <article class="note note--card" style="--rot:.8deg" aria-labelledby="n-p3">
-              <div class="note__shadow"></div>
-              <div class="note__paper">
-                <span class="tape tape--corner tape--left" aria-hidden="true"></span>
-                <div class="note__body">
-                  <p class="note__kicker r">August 2026 &ndash; Present</p>
-                  <h3 class="note__title r" id="n-p3">Compressed-Header Protocol Variant Validation</h3>
-                  <p class="r">Conformance testing for a variant of the protocol that compresses its packet headers to reduce overhead.</p>
-                  <ul class="note__list">
-                    <li class="r">Moved tests from a loopback setup to running against a real device under test</li>
-                    <li class="r">Verified packet behaviour against the specification with packet captures</li>
-                    <li class="r">Found and fixed defects in shared protocol libraries during verification</li>
-                  </ul>
-                  <p class="note__stack r">C · IxANVL · Docker · Wireshark · tshark · tcpdump</p>
-                </div>
-                <span class="note__curl" aria-hidden="true"></span>
               </div>
             </article>
           </div>
         </div>
 
-        <!-- Row 2 : internship  |  college & hackathon projects -->
+        <!-- Row 2 : internship  |  what it turned into (the publication) -->
         <div class="tl-row" data-year="2024 &ndash; 25">
           <div class="tl-col tl-col--left">
             <article class="note note--sage note--big" style="--rot:1deg" aria-labelledby="n-intern">
@@ -399,40 +366,55 @@
                 <div class="note__body">
                   <p class="note__kicker r">July 2024 &ndash; July 2025</p>
                   <h3 class="note__title r" id="n-intern">R&amp;D Intern</h3>
-                  <p class="note__org r">Keysight Technologies &middot; Kolkata, India (onsite)</p>
-                  <p class="r">The internship had two stages: a hands-on learning programme with mentors, then a project building Soft-RoCE (RoCEv2) in user space.</p>
-                  <h4 class="note__sub r">Stage 1 &mdash; systems &amp; networking foundations</h4>
-                  <ul class="note__list note__list--inline">
-                    <li class="r">Docker, Docker Compose and Linux container networking</li>
-                    <li class="r">TCP socket programming</li>
-                    <li class="r">Client-server communication with Libfabric</li>
-                    <li class="r">Linux kernel programming, including kernel modules and a character device driver</li>
-                    <li class="r">RDMA fundamentals</li>
-                  </ul>
-                  <h4 class="note__sub r">Stage 2 &mdash; Soft-RoCE in user space</h4>
-                  <p class="r">In-kernel Soft-RoCE is limited in scalability, latency and ease of debugging. The team's goal was a user-space implementation, integrated with the Linux RDMA stack and transparent to existing RDMA applications.</p>
+                  <p class="note__org r">Keysight Technologies &middot; Kolkata, India</p>
+                  <p class="r">A year that started with mentored groundwork in Linux, networking and RDMA, then a team project: rebuilding Soft-RoCE, RDMA over ordinary Ethernet, in user space instead of the kernel, aiming for better scalability, lower latency and easier debugging while staying transparent to existing RDMA applications.</p>
                   <ul class="note__list">
-                    <li class="r">Developed virtual RDMA device discovery, reducing the project's dependency on RDMA hardware for testing</li>
-                    <li class="r">Moved kernel-dependent parts of the data path to user space, including memory operations, timers and packet I/O, in multithreaded C</li>
-                    <li class="r">Automated tests and analysed packet captures to measure transaction time and throughput</li>
-                    <li class="r">Began early DPDK integration work</li>
-                    <li class="r">Presented a demo of virtual RDMA device registration to technical leadership</li>
+                    <li class="r">Built virtual RDMA device discovery, so the project depended less on RDMA hardware for testing</li>
+                    <li class="r">Moved kernel-dependent parts of the data path into user space, in multithreaded C</li>
+                    <li class="r">The work later became a co-invented publication</li>
                   </ul>
-                  <p class="note__stack r">C · Linux · RoCEv2 · rdma-core / libibverbs · AF_PACKET · Netlink · BPF · DPDK · CMake · pytest · Docker · Wireshark · GitLab</p>
+                  <p class="note__stack r">C · Linux · RoCEv2 · rdma-core / libibverbs · AF_PACKET · Netlink · BPF · DPDK · CMake · pytest</p>
                 </div>
                 <span class="note__curl" aria-hidden="true"></span>
               </div>
             </article>
           </div>
 
-          <div class="tl-col tl-col--right">
-            <p class="tl-annot" aria-hidden="true">college &amp; hackathon <span>&darr;</span></p>
+          <div class="tl-col tl-col--right" id="publication">
+            <p class="tl-annot" aria-hidden="true">the internship, written up <span>&darr;</span></p>
+            <article class="note note--clipping" style="--rot:-.8deg" aria-labelledby="n-pub">
+              <div class="note__shadow"></div>
+              <div class="note__paper">
+                <span class="tape tape--top" aria-hidden="true"></span>
+                <svg class="clip__burst" viewBox="0 0 64 64" aria-hidden="true">
+                  <g fill="none" stroke="#3b3b3b" stroke-width="1.3" stroke-linecap="round"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M12 52l6-6"/></g>
+                  <path d="M32 19l3.4 8.6 9.2.6-7.1 5.9 2.3 9-7.8-5-7.8 5 2.3-9-7.1-5.9 9.2-.6z" fill="#d8261c" stroke="#1f1f1f" stroke-width="1" stroke-linejoin="round"/>
+                </svg>
+                <div class="note__body">
+                  <p class="clip__journal r">IP.com Journal &middot; Defensive publication &middot; 2026</p>
+                  <h3 class="clip__title r" id="n-pub">Bypassing the Linux InfiniBand core for a user-space RoCEv2 adapter</h3>
+                  <div class="clip__full r">
+                    <button class="clip__toggle" type="button" aria-expanded="false" aria-controls="pubFull"><span class="clip__toggle-text">Click to see the very, very long name</span> <span class="clip__toggle-arrow" aria-hidden="true">&darr;</span></button>
+                    <p class="clip__long" id="pubFull" hidden>A Method for Bypassing Linux InfiniBand (IB) Core Modules to Implement Easy to Maintain and Scalable User-Space Remote Direct Memory Access (RDMA) over Converged Ethernet version 2 (RoCEv2) Host Channel Adapter (HCA) while Preserving API Compatibility, High Throughput, Low Latency and Zero-Copy Transport Attributes for Verbs Applications</p>
+                  </div>
+                  <p class="clip__meta r"><mark class="hl">Co-inventor</mark> &middot; Accepted by the IP.com Journal, 2026 &middot; <span class="mono">IPCOM000277628D</span></p>
+                  <p class="clip__abstract r">A user-space RoCEv2 design that lets existing RDMA applications run unmodified, without depending on the kernel's InfiniBand core modules.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Row 3 : college & hackathon projects (not professional work) -->
+        <div class="tl-row tl-row--college" data-year="2023 &ndash; 24" id="projects">
+          <div class="tl-col tl-col--left">
+            <p class="tl-annot tl-annot--plain" aria-hidden="true">college &amp; hackathon projects <span>&darr;</span></p>
             <article class="note note--blush note--small" style="--rot:-2deg" aria-labelledby="n-gan">
               <div class="note__shadow"></div>
               <div class="note__paper">
                 <span class="tape tape--top" aria-hidden="true"></span>
                 <div class="note__body">
-                  <p class="note__kicker r">B.Tech mini project &middot; 2024 &middot; team of 4</p>
+                  <p class="note__kicker r">B.Tech mini project &middot; 2024 &middot; team&nbsp;of&nbsp;4</p>
                   <h3 class="note__title r" id="n-gan">Visual Cryptography using GAN</h3>
                   <p class="r">Combined visual cryptography with Generative Adversarial Networks.</p>
                   <p class="note__stack r">Python · Machine learning · GANs</p>
@@ -440,13 +422,15 @@
                 <span class="note__curl" aria-hidden="true"></span>
               </div>
             </article>
+          </div>
 
+          <div class="tl-col tl-col--right">
             <article class="note note--kraft note--small" style="--rot:1.8deg" aria-labelledby="n-carbon">
               <div class="note__shadow"></div>
               <div class="note__paper">
                 <span class="tape tape--corner" aria-hidden="true"></span>
                 <div class="note__body">
-                  <p class="note__kicker r">Dell Hack-2-Hire &middot; 2023 &middot; team of 4</p>
+                  <p class="note__kicker r">Dell Hack-2-Hire &middot; 2023 &middot; team&nbsp;of&nbsp;4</p>
                   <h3 class="note__title r" id="n-carbon">Carbon Emission Calculator</h3>
                   <p class="r">A tool that interacts with the operating system and ranks running applications by carbon emission, so the highest emitters are addressed first.</p>
                   <p class="note__stack r">C</p>
@@ -454,29 +438,12 @@
                 <span class="note__curl" aria-hidden="true"></span>
               </div>
             </article>
-            <p class="tl-more"><a href="https://github.com/ritularya" target="_blank" rel="noopener">more on GitHub <span aria-hidden="true">&rarr;</span></a></p>
           </div>
         </div>
 
-        <!-- Row 3 : publication  |  achievements -->
-        <div class="tl-row" data-year="2026">
-          <div class="tl-col tl-col--left">
-            <article class="note note--clipping" style="--rot:-.8deg" aria-labelledby="n-pub">
-              <div class="note__shadow"></div>
-              <div class="note__paper">
-                <span class="tape tape--top" aria-hidden="true"></span>
-                <div class="note__body">
-                  <p class="clip__journal r">IP.com Journal &middot; Defensive publication &middot; 2026</p>
-                  <h3 class="clip__title r" id="n-pub">A Method for Bypassing Linux InfiniBand (IB) Core Modules to Implement Easy to Maintain and Scalable User-Space Remote Direct Memory Access (RDMA) over Converged Ethernet version&nbsp;2 (RoCEv2) Host Channel Adapter (HCA) while Preserving API Compatibility, High Throughput, Low Latency and Zero-Copy Transport Attributes for Verbs Applications</h3>
-                  <p class="clip__meta r">Co-inventor &middot; Accepted by the IP.com Journal, 2026 &middot; <span class="mono">IPCOM000277628D</span></p>
-                  <p class="clip__abstract r">It describes a user-space RoCEv2 design that lets existing RDMA applications run unmodified, without depending on the kernel's InfiniBand core modules. It is based on my internship work.</p>
-                </div>
-                <span class="clip__annot" aria-hidden="true">co-inventor <span>&#10038;</span></span>
-                <span class="note__curl" aria-hidden="true"></span>
-              </div>
-            </article>
-          </div>
-
+        <!-- Row 4 : gold stars -->
+        <div class="tl-row tl-row--last" data-year="gold stars">
+          <div class="tl-col tl-col--left"></div>
           <div class="tl-col tl-col--right">
             <article class="note note--sky" style="--rot:1.5deg" aria-labelledby="n-ach">
               <div class="note__shadow"></div>
@@ -486,7 +453,7 @@
                   <p class="note__kicker r">Achievements</p>
                   <h3 class="note__title r" id="n-ach">A few gold stars</h3>
                   <ul class="note__list note__list--stars">
-                    <li class="r"><b>Keysight division excellence award</b>, as a member of the Meta-RoCE conformance team</li>
+                    <li class="r"><b>Keysight division excellence award</b>, as a member of the MetaRoCE conformance team</li>
                     <li class="r"><b>Top 5 intern project</b>, chosen from about 20 interns across the Kolkata and Bangalore offices and presented at the annual Keysight Internship Program</li>
                     <li class="r"><b>Top 25 candidates</b>, Dell Hack-2-Hire 2023</li>
                   </ul>
@@ -541,10 +508,11 @@
             </div>
           </li>
         </ol>
+        <p class="ruled__aside">Languages: English, Hindi</p>
         <span class="folio folio--ruled">06</span>
       </div>
 
-      <div class="certs" aria-labelledby="cert-title">
+      <div class="certs" id="certificates" aria-labelledby="cert-title">
         <h3 class="certs__title" id="cert-title">Certificates <span>(Coursera)</span></h3>
         <article class="cert" style="--rot:-2deg">
           <span class="clip" aria-hidden="true"></span>
@@ -576,14 +544,13 @@
 </section>
 
 <!-- =====================================================================
-     05  SIDE B — off the clock
+     05  LEADERSHIP & ACTIVITIES
      ===================================================================== -->
-<section class="sheet sideb" id="side-b" aria-labelledby="sideb-title">
+<section class="sheet sideb" id="leadership" aria-labelledby="lead-title">
   <div class="sheet__inner">
     <header class="sideb-head">
-      <p class="caps">05 &mdash; leadership &amp; activities</p>
-      <h2 class="display" id="sideb-title" data-write>Side <em>B</em></h2>
-      <p class="sideb-head__note">Flip the tape over and it's mostly paper.</p>
+      <p class="caps">05 &mdash; outside work</p>
+      <h2 class="display" id="lead-title" data-write>Leadership <em>&amp; activities</em></h2>
     </header>
 
     <div class="sideb-grid">
@@ -614,11 +581,6 @@
         <p>A family-led initiative that provides blankets, clothes, toys and essentials to underprivileged communities each winter. I coordinate collections, logistics and on-ground distribution.</p>
       </article>
 
-      <aside class="beyond" aria-label="Beyond work">
-        <p class="beyond__row"><span class="beyond__k">languages</span> English, Hindi</p>
-        <p class="beyond__row"><span class="beyond__k">reading</span> fiction and non-fiction</p>
-        <p class="beyond__row"><span class="beyond__k">drawing</span> sketching and digital art</p>
-      </aside>
     </div>
   </div>
 </section>
@@ -630,17 +592,14 @@
   <div class="sheet__inner">
     <header class="contact-head">
       <p class="caps">06 &mdash; contact</p>
-      <h2 class="contact__title" id="contact-title" data-write>Let's get <em>in touch.</em></h2>
+      <h2 class="contact__title" id="contact-title" data-write="in">Let's get <em>in touch.</em></h2>
     </header>
 
     <div class="contact-grid">
       <ul class="links">
-        <li><span class="links__k">email</span><a class="link-sketch" href="mailto:ritul.arya128@gmail.com" data-rough="box">ritul.arya128@gmail.com</a><span class="annot annot--link" aria-hidden="true">&larr; best bet</span></li>
+        <li><span class="links__k">email</span><a class="link-sketch" href="mailto:ritul.arya128@gmail.com" data-rough="box">ritul.arya128@gmail.com</a></li>
         <li><span class="links__k">linkedin</span><a class="link-sketch" href="https://www.linkedin.com/in/ritularya/" target="_blank" rel="noopener" data-rough="box">in/ritularya</a></li>
         <li><span class="links__k">github</span><a class="link-sketch" href="https://github.com/ritularya" target="_blank" rel="noopener" data-rough="box">github.com/ritularya</a></li>
-        <li><span class="links__k">illustrations</span><a class="link-sketch" href="https://www.instagram.com/ary_illustrates/" target="_blank" rel="noopener" data-rough="box">@ary_illustrates</a></li>
-        <li><span class="links__k">résumé</span><a class="link-sketch" href="assets/resume/Ritul_Arya_Resume.pdf" download data-rough="box">download the PDF <span aria-hidden="true">↓</span></a></li>
-        <li class="links__where"><span class="links__k">based in</span> Kolkata, India</li>
       </ul>
 
       <div class="doodle-pad">
@@ -661,7 +620,6 @@
         </div>
       </div>
     </div>
-    <span class="folio folio--end">08</span>
   </div>
 </section>
 
@@ -670,18 +628,34 @@
 <footer class="backcover">
   <span class="backcover__band" aria-hidden="true"></span>
   <p class="backcover__found">If found, please return to <b>Ritul Arya</b> &middot; <a href="mailto:ritul.arya128@gmail.com">ritul.arya128@gmail.com</a></p>
-  <p class="backcover__small">&copy; 2026 Ritul Arya. Drawn in pencil, built in plain HTML. Music notes pile up at the bottom while the tape plays.</p>
-  <button class="backcover__sweep" id="sweep" type="button">sweep up the notes</button>
+  <a class="backcover__top" href="#top" id="backToTop"><svg viewBox="0 0 30 40" aria-hidden="true"><path d="M15 37C14 27 15 15 15.5 4M15.5 4c-3 4-6 7-10 9M15.5 4c3 4 6 7 9.5 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back to the beginning</span></a>
+  <p class="song-credit song-credit--end" data-song-credit hidden></p>
+  <p class="backcover__small">&copy; 2026 Ritul Arya. Drawn in pencil, built in plain HTML.</p>
 </footer>
+
+<!-- Sweep up the music notes (bottom left) -->
+<button class="sweep" id="sweep" type="button" aria-label="Sweep the notes" hidden>
+  <span class="sweep__icon" aria-hidden="true">
+    <svg viewBox="0 0 40 40"><g transform="rotate(-32 20 20)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 1.5v18" stroke-width="2.2"/><path d="M14.6 23.5h10.8l5.6 13.5H9z" fill="#fcfbf7" stroke-width="1.6"/><path d="M15.6 27l-2.6 9.4M20 27v9.6M24.4 27l2.6 9.4" stroke-width="1.1"/><path d="M15.2 19.6h9.6v3.9h-9.6z" fill="#d8261c" stroke-width="1.3"/></g></svg>
+  </span>
+  <span class="sweep__text">Sweep the notes</span>
+</button>
+
+<!-- A cat that sometimes peeks in from the edge of the screen -->
+<div class="cat" id="cat" aria-hidden="true"></div>
 
 <noscript><style>.book.is-closed{transform:none}.cover{display:none}body.is-intro{overflow:auto}.page--left{visibility:visible}</style></noscript>
 
+<script src="js/config.js" defer></script>
 <script src="js/vendor/rough.js" defer></script>
 <script src="js/name-paths.js" defer></script>
 <script src="js/sketch.js" defer></script>
 <script src="js/audio.js" defer></script>
 <script src="js/notes.js" defer></script>
 <script src="js/player.js" defer></script>
+<script src="js/figure.js" defer></script>
+<script src="js/cat.js" defer></script>
+<script src="js/nav.js" defer></script>
 <script src="js/scroll.js" defer></script>
 <script src="js/intro.js" defer></script>
 <script src="js/doodle.js" defer></script>
