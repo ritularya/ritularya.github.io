@@ -7,16 +7,6 @@ A cassette deck plays music whose notes pile up at the bottom of the page.
 
 Plain HTML, CSS and JavaScript. No build step and no frameworks. It works on GitHub Pages as it is.
 
-## Publish on GitHub Pages
-
-1. Create a repository, for example `ritularya.github.io` (served at `https://ritularya.github.io/`)
-   or any name (served at `https://ritularya.github.io/<repo>/`).
-2. Upload **the contents of this folder** (so `index.html` is at the root of the repo).
-3. In the repo: **Settings → Pages → Build and deployment → Deploy from a branch**,
-   choose `main` and `/ (root)`, then save. The site is live in a minute or two.
-
-The empty `.nojekyll` file tells GitHub Pages to serve the files exactly as they are.
-
 ## Preview locally
 
 Opening `index.html` directly works, but a local server is closer to GitHub Pages:
@@ -29,8 +19,8 @@ Opening `index.html` directly works, but a local server is closer to GitHub Page
 | What | Where |
 |---|---|
 | Song credit + audio file | **`js/config.js`**: `title`, `artist` and `src`. The credit ("Now playing: …") appears under the deck and on the back cover. Set `title: ''` to hide it. |
-| Your music | Drop the file at `assets/audio/track.mp3` (or point `src` in `js/config.js` elsewhere). Without it, a built-in lo-fi loop plays. |
-| Your résumé | Replace `assets/resume/Ritul_Arya_Resume.pdf` (keep the name, or update the links in `index.html`). The included PDF is a stand-in generated from your portfolio document. |
+| Music | Drop the file at `assets/audio/track.mp3` (or point `src` in `js/config.js` elsewhere). Without it, a built-in lo-fi loop plays. |
+| Résumé | Replace `assets/resume/Ritul_Arya_Resume.pdf` (update the name links in `index.html`). The included PDF is a stand-in document. |
 | Text | All copy is in `index.html`. |
 | Colours | CSS variables at the top of `css/style.css` (`--red`, `--butter`, `--sage`, ...). |
 
