@@ -16,7 +16,9 @@
   const pctx = pileCv.getContext('2d');
 
   const COL = 4;            // heightmap column width (px)
-  const MAX_AIR = 46;
+  const MAX_AIR = 14;        // never more than a handful in the air
+  const RISE_MS = [1900, 3000];   // how long a note floats up before it starts to drift down
+  const FALL_SPEED = [34, 58];    // px/s: a feather, not a stone
   const MAX_PILE = 700;
   const GRAPHITE = '#3a3836';
   const HALO = 'rgba(252,251,247,.94)';
@@ -30,6 +32,7 @@
   let lastScroll = window.scrollY;
   let swept = [], broom = null, sweepDone = null;
   let shuffleRaf = 0, shuffleT = 0;
+  let lvl = 0;                // smoothed loudness of the music, 0..1
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const maxPileH = () => (W < 700 ? 22 : 34);
@@ -210,9 +213,11 @@
     if (!origin) return;
     parts.push({
       x: origin.x + rand(-10, 10), x0: 0, y: origin.y,
-      vx: rand(-14, 14), vy: rand(-95, -60),
-      sway: rand(8, 18), phase: rand(0, 6.28), freq: rand(1.2, 2.2),
+      vx: rand(-8, 8), vy: -rand(34, 50) * (0.85 + lvl * 0.3),
+      sway: rand(14, 26), phase: rand(0, 6.28), freq: rand(0.7, 1.15),
       rot: rand(-0.3, 0.3), vr: 0, state: 'up', t: 0,
+      rise: rand(RISE_MS[0], RISE_MS[1]) / 1000,
+      fall: rand(FALL_SPEED[0], FALL_SPEED[1]), drift: 0,
       sprite: pickSprite(), scale: rand(0.72, 1.05), alpha: 0,
       fromTop: origin.y < 80,
     });
@@ -225,31 +230,33 @@
       p.t += dt;
       p.alpha = Math.min(1, p.alpha + dt * 3);
       const half = (p.sprite.s * p.scale) / 2;
+      const swing = Math.sin(p.t * p.freq + p.phase);
       if (p.state === 'up') {
-        p.vy -= 6 * dt;
+        // float up, slowing as it goes
+        p.vy += (-14 - p.vy) * Math.min(1, dt * 0.9);
         p.y += p.vy * dt;
-        p.x += (p.vx + Math.cos(p.t * p.freq + p.phase) * p.sway) * dt;
-        p.rot = Math.sin(p.t * p.freq + p.phase) * 0.25;
-        if (p.y - half <= top || p.fromTop) {
-          // bonk: hit the top edge of the page, then fall
+        p.x += (p.vx + Math.cos(p.t * p.freq + p.phase) * p.sway * 0.6) * dt;
+        p.rot = swing * 0.22;
+        if (p.y - half <= top || p.t >= p.rise || p.fromTop) {
+          // turn over and start drifting down
           p.state = 'fall';
           p.y = Math.max(p.y, top + half);
-          p.vy = rand(10, 60);
+          p.vy = rand(4, 12);
           if (p.fromTop) {
-            // launched from the header control: aim for a random spot along the bottom
-            const tFall = Math.sqrt((2 * Math.max(200, H - p.y)) / 560);
-            p.vx = (rand(W * 0.04, W * 0.96) - p.x) / tFall;
-          } else p.vx = rand(-40, 40);
-          p.vr = rand(-3, 3);
+            // launched from the header control: drift toward a random spot along the bottom
+            const tFall = Math.max(200, H - p.y) / p.fall;
+            p.drift = (rand(W * 0.04, W * 0.96) - p.x) / tFall;
+          } else p.drift = rand(-14, 14);
         }
       } else {
-        p.vy = Math.min(p.vy + 560 * dt, 900);
-        if (!p.fromTop) p.vx *= 0.995;
+        // feather fall: ease toward a slow terminal speed, swinging side to side,
+        // tilting into each swing and slowing a little at the end of it
+        p.vy += (p.fall * (0.75 + 0.25 * Math.abs(Math.cos(p.t * p.freq + p.phase))) - p.vy) * Math.min(1, dt * 1.6);
         p.y += p.vy * dt;
-        p.x += p.vx * dt;
-        p.rot += p.vr * dt;
-        if (p.x < half) { p.x = half; p.vx = Math.abs(p.vx) * 0.5; }
-        if (p.x > W - half) { p.x = W - half; p.vx = -Math.abs(p.vx) * 0.5; }
+        p.x += (p.drift + Math.cos(p.t * p.freq + p.phase) * p.sway) * dt;
+        p.rot += ((swing * 0.42) - p.rot) * Math.min(1, dt * 3);
+        if (p.x < half) { p.x = half; p.drift = Math.abs(p.drift) + 6; }
+        if (p.x > W - half) { p.x = W - half; p.drift = -Math.abs(p.drift) - 6; }
         const ground = H - heightAt(p.x) - half * 0.84;
         if (p.y >= ground) {
           if (swept.length) {
@@ -324,10 +331,12 @@
     raf = 0;
     const dt = Math.min(0.05, (t - (lastT || t)) / 1000);
     lastT = t;
+    // follow the music gently: louder passages bring notes a little more often, quiet ones fewer
+    const raw = App.audio && App.audio.level ? App.audio.level() : 0.4;
+    lvl += (raw - lvl) * Math.min(1, dt * 1.5);
     if (spawning && t >= nextSpawn && parts.length < MAX_AIR && document.visibilityState === 'visible') {
-      spawn();
-      if (Math.random() < 0.25) spawn();
-      nextSpawn = t + rand(380, 620);
+      if (lvl > 0.04) spawn();
+      nextSpawn = t + rand(1500, 2300) * (1.25 - Math.min(1, lvl) * 0.45);
     }
     step(dt);
     stepSweep(dt);
@@ -347,8 +356,9 @@
     for (const p of parts) {
       p.y -= dy * 0.18;
       if (dy > 0) {
-        p.vy += Math.min(dy, 120) * 4;
-        if (p.state === 'up' && p.vy > 0) { p.state = 'fall'; p.vr = rand(-2, 2); }
+        // a soft nudge downward; the feather fall eases it back to a drift
+        p.vy += Math.min(dy, 120) * 0.5;
+        if (p.state === 'up' && p.vy > 0) { p.state = 'fall'; p.drift = rand(-14, 14); }
       }
     }
   }, { passive: true });

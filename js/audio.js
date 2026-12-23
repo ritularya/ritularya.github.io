@@ -13,6 +13,7 @@
   let el = null;          // <audio> for the supplied track
   let mode = null;        // 'file' | 'synth'
   let synth = null;
+  let fileGain = null, fileAn = null; // routing for a supplied track, so the notes can follow it
   let volume = 0.6;
   let playing = false;
   let noiseBuf = null;
@@ -215,6 +216,7 @@
         await el.play();
         mode = 'file';
         playing = true;
+        routeFile(c);
         return true;
       } catch (err) {
         if (err && err.name === 'NotAllowedError') return false;
@@ -226,6 +228,21 @@
     playing = true;
     synth.start();
     return true;
+  }
+
+  /* Over http(s) the track runs through an analyser, so the music notes can follow its loudness.
+     Opened from file:// the browser would mute a routed track, so it's left as it is there. */
+  function routeFile(c) {
+    if (fileAn || !c || !/^https?:$/.test(location.protocol)) return;
+    try {
+      const src = c.createMediaElementSource(el);
+      fileGain = c.createGain();
+      fileGain.gain.value = volume;
+      fileAn = c.createAnalyser();
+      fileAn.fftSize = 512;
+      src.connect(fileGain).connect(fileAn).connect(c.destination);
+      el.volume = 1;
+    } catch (e) { fileGain = fileAn = null; }
   }
 
   function pause() {
@@ -241,14 +258,22 @@
 
   function setVolume(v) {
     volume = Math.max(0, Math.min(1, v));
-    if (el) el.volume = volume;
+    if (el) el.volume = fileGain ? 1 : volume;
+    if (fileGain) fileGain.gain.value = volume;
     if (synth) synth.setVolume(volume);
   }
 
   function level() {
     if (!playing) return 0;
     if (mode === 'synth' && synth) return synth.level();
-    return 0.35 + Math.random() * 0.35;
+    if (fileAn) {
+      const a = new Uint8Array(fileAn.fftSize);
+      fileAn.getByteTimeDomainData(a);
+      let sum = 0;
+      for (let i = 0; i < a.length; i++) { const v = (a[i] - 128) / 128; sum += v * v; }
+      return Math.min(1, Math.sqrt(sum / a.length) * 4);
+    }
+    return 0.45;
   }
 
   App.audio = { play, pause, rewind, setVolume, level, click, get playing() { return playing; }, get volume() { return volume; } };

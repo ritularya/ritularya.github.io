@@ -115,6 +115,8 @@
     a.download = 'doodle-for-ritul.png';
     a.href = out.toDataURL('image/png');
     document.body.appendChild(a); a.click(); a.remove();
+    // keeping a doodle always brings the cat out to admire it
+    window.App && App.cat && App.cat.peek('save');
   });
 
   resize();

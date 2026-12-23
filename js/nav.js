@@ -76,21 +76,21 @@
       const opener = $('#pageBack');
       brandY = opener ? docTop(opener) - vh * 0.45 : vh;
     }
-    const sideBySide = !smallMQ.matches;
     marks = links.map((a) => {
       const key = a.dataset.nav;
       let y;
-      if (key === 'top') y = 0;
-      else if (key === 'skills') y = brandY;
+      if (key === 'skills') y = brandY;
       else {
         const el = document.getElementById(key);
         if (!el) return null;
         y = docTop(el);
-        // the certificates sit beside the notebook on wide screens: wait until you are into them
-        if (key === 'certificates' && sideBySide) y += el.offsetHeight * 0.25;
       }
-      return { key, y, a };
+      return { key, y };
     }).filter(Boolean);
+    // leadership & activities has no link: nothing is underlined while you read it
+    const lead = document.getElementById('leadership');
+    if (lead) marks.push({ key: null, y: docTop(lead) });
+    marks.sort((a, b) => a.y - b.y);
   }
 
   function update(sy, vh) {
@@ -107,7 +107,7 @@
     }
     // the section you are reading
     const probe = sy + headerH() + vh * 0.3;
-    let cur = 'top';
+    let cur = null;   // the opening pages: "Ritul Arya" is home, no link underlined
     for (const m of marks) if (probe >= m.y) cur = m.key;
     if (sy + vh >= document.documentElement.scrollHeight - 4) cur = 'contact';
     if (cur !== state.active) {

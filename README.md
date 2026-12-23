@@ -57,20 +57,26 @@ Opening `index.html` directly works, but a local server is closer to GitHub Page
 
 ## Behaviour notes
 
-- **Header:** section links sit top left; music and résumé sit top right. Once you scroll into
+- **Header:** the links are Skills, Work, Education and Contact (top left); music and résumé
+  sit top right. Once you scroll into
   the skills, a handwritten "Ritul Arya" appears and the links spring aside. Clicking it goes
   back to the top. When the links don't fit on one row, they fold into a "contents" card.
 - **Desktop (≥ 900 px wide, ≥ 560 px tall):** the opening spread is pinned while the line is
   drawn and the right-hand page turns over.
 - **Phones and tablets:** pages stack, the timeline moves to the left edge, and the music
   control becomes a round tape button that shows a red ring while playing.
-- **Music notes:** they pile up along the bottom while the tape plays. A mouse brushing the pile
-  nudges notes aside. The round broom at bottom left ("Sweep the notes") sweeps them away.
-- **The cat** peeks in when the cassette goes in, and sometimes when you click the name
-  (at most once every ~20 seconds).
+- **Music notes:** a few at a time rise from the deck, then drift down like feathers and pile
+  up along the bottom while the tape plays. With your own track on a web server (e.g. GitHub
+  Pages) they follow its loudness. Opened straight from disk they keep a steady pace. A mouse
+  brushing the pile nudges notes aside. The round broom at bottom left ("Sweep the notes") sweeps them away.
+- **The cats:** black, white, tabby, orange, white-and-orange and tuxedo. Each visit picks a
+  different coat and a random spot along the bottom or side of the screen. A cat appears when
+  the cassette goes in and sometimes when you click the name (at most once every ~20 seconds).
+  One always appears when a doodle is saved with "keep it". If no cat has shown up for about
+  2–3 minutes, one peeks in on its own.
 - **Reduced motion:** with "reduce motion" switched on in the operating system,
   the book starts open, nothing peels, the line is drawn in full, no notes fly and the cat
-  stays away. Everything stays readable and usable.
+  appears without moving. Everything stays readable and usable.
 - **Music** only starts after a click or tap.
 
 ## Credits
