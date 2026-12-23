@@ -7,8 +7,8 @@
    ========================================================================= */
 window.SITE_CONFIG = {
   song: {
-    title: '[Song Name]',
-    artist: '[Artist]',
+    title: 'Knockin’ on Heaven’s Door',
+    artist: 'Guns N’ Roses',
     src: 'assets/audio/track.mp3',
   },
 };
